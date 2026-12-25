@@ -1,5 +1,60 @@
 # WoRkSpace
 
+English · [Русский](#русский) · [Сборка и запуск](#сборка-и-запуск)
+
+**A Windows desktop in Meta Quest.** Arrange your monitors around you, point with a hand or controller, and launch a SteamVR game without leaving the headset. Closing the game restores the previous workspace mode.
+
+Godot 4.7 · GDScript · C++ · OpenXR · SteamVR
+
+## Try the workspace
+
+Start with a Windows 11 PC, a D3D12 GPU and a Quest headset. The desktop build uses a native Windows extension. The standalone Quest client has its own build and connection steps in the [Russian guide](#русский).
+
+1. Open a document on the PC and position its virtual monitor at a comfortable reading distance.
+2. Scroll the document with a controller, then switch to hand tracking. Watch the cursor as you start and release a pinch.
+3. With the [SteamVR driver](native/steamvr_driver/driver.cpp) installed, launch a VR app. Close it and check that the previous workspace mode returns.
+
+## How the Quest client connects
+
+~~~mermaid
+flowchart LR
+  D[Windows desktop] --> C[Screen capture]
+  C --> H[PC host]
+  G[SteamVR game] --> V[Custom driver]
+  V --> H
+  H -->|Video and audio| Q[Quest client]
+  Q -->|Tracking and input| H
+~~~
+
+[Video stream](native/src/video_stream.cpp) · [Frame compositor](native/steamvr_driver/frame_compositor.cpp) · [Quest projection](headset/native/projection.cpp) · [Remote connection experiments](docs/internet_link.md)
+
+## When does a frame reach the headset?
+
+The USB test compared two ways to submit a frame with the same 3/1 settings. The table shows the range of median times from the PC to the OpenXR layer across runs in the test room. Display scanout falls outside this measurement.
+
+| USB frame submission | Median latency across runs | New textures per second |
+| --- | ---: | ---: |
+| Original | 59.31–64.23 ms | 70.81–71.01 |
+| Same frame | 45.63–51.23 ms | 71.20–71.70 |
+
+The timing difference was measurable, though the tester reported little perceptual change. [Test method and Wi-Fi results (RU)](docs/game_quality.md)
+
+---
+
+## Русский
+
+[English](#workspace) · [Управление](#управление) · [Требования](#требования) · [Сборка и запуск](#сборка-и-запуск)
+
+**WoRkSpace переносит рабочий стол Windows в Meta Quest.** Расставьте экраны вокруг себя, управляйте ими руками или контроллерами и запускайте игры SteamVR прямо из шлема.
+
+**Как проверить.** Откройте документ на ПК, придвиньте виртуальный экран и прокрутите страницу. Переключитесь с контроллера на руки и проследите за курсором при щипке. Если установлен драйвер SteamVR, запустите VR-приложение и закройте его. Должен восстановиться предыдущий режим работы.
+
+**Как передаются кадры.** На схеме выше показаны два источника изображения. Для рабочего стола ПК захватывает экран, а для игры получает кадры через драйвер SteamVR. Клиент Quest принимает видео и звук и передаёт обратно данные отслеживания и ввода.
+
+**Результат проверки по USB.** При одинаковых настройках 3/1 медиана задержки от ПК до слоя OpenXR по сериям измерений составила 59,31–64,23 мс в исходном варианте и 45,63–51,23 мс при выдаче в текущем кадре. Замер заканчивается до физического вывода изображения на дисплей. [Методика и ограничения](docs/game_quality.md)
+
+## Техническое руководство
+
 ### VR-игры через свою связь (срезы q1–q4)
 
 **Последняя версия приложения находится в `main`.** История срезов сохранена
